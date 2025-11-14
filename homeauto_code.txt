@@ -1,0 +1,181 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#ifdef _WIN32
+    #include <windows.h>   // For Sleep() on Windows
+    #define SLEEP(ms) Sleep(ms)
+#else
+    #include <unistd.h>    // For usleep() on Linux/macOS
+    #define SLEEP(ms) usleep((ms) * 1000)
+#endif
+
+// Device structure to hold the state of each device
+typedef struct
+ {
+    int light;      // 0 = off, 1 = on
+    int fan;        // 0 = off, 1 = on
+    int alarm;      // 0 = off, 1 = on
+    int roomOccupied; // 0 = empty, 1 = occupied
+} HomeSystem;
+
+// Function prototypes
+void showStatus(HomeSystem *home);
+void controlDevices(HomeSystem *home);
+void toggleLight(HomeSystem *home);
+void toggleFan(HomeSystem *home);
+void toggleAlarm(HomeSystem *home);
+void automation(HomeSystem *home);
+void simulateRoomExit(HomeSystem *home);
+void resetSystem(HomeSystem *home);
+
+int main() 
+   {
+    HomeSystem home = {0, 0, 0, 1}; // Initially: all off, room occupied
+    int choice;
+    
+    while (1)
+    {
+        automation(&home); // Apply automatic rules
+
+        printf("Main Menu:\n");
+        printf("1. View Device Status\n");
+        printf("2. Control Devices\n");
+        printf("3. Simulate Leaving the Room\n");
+        printf("4. Reset System\n");
+        printf("5. Exit\n");
+        printf("Enter your choice: ");
+        scanf("%d", &choice);
+
+        switch (choice) 
+     {
+            case 1:
+                showStatus(&home);
+                break;
+
+            case 2:
+                controlDevices(&home);
+                break;
+
+            case 3:
+                simulateRoomExit(&home);
+                break;
+
+            case 4:
+                resetSystem(&home);
+                break;
+
+            case 5:
+                printf("\n Exiting Home Automation System. Goodbye!\n");
+                return 0;
+
+            default:
+                printf(" Invalid choice! Try again.\n");
+        }
+
+        SLEEP(1000);
+    }
+
+    return 0;
+}
+
+// Display current status of all devices
+void showStatus(HomeSystem *home) 
+{
+    printf("Room Occupancy: %s\n", home->roomOccupied ? "Occupied" : "Empty");
+    printf("Light: %s\n", home->light ? "ON" : "OFF");
+    printf("Fan: %s\n", home->fan ? "ON" : "OFF");
+    printf("Alarm System: %s\n", home->alarm ? "ARMED" : "DISARMED");
+   }
+
+// Control individual devices manually
+void controlDevices(HomeSystem *home) 
+  {
+    int choice;
+    printf("1. Toggle Light\n");
+    printf("2. Toggle Fan\n");
+    printf("3. Toggle Alarm System\n");
+    printf("4. Back to Main Menu\n");
+    printf("Enter your choice: ");
+    scanf("%d", &choice);
+
+    switch (choice) 
+    {
+        case 1: toggleLight(home); break;
+        case 2: toggleFan(home); break;
+        case 3: toggleAlarm(home); break;
+        case 4: return;
+        default: printf(" Invalid choice!\n");
+    }
+}
+
+// Toggle light state
+void toggleLight(HomeSystem *home) 
+{
+    home->light = !home->light;
+    printf(" Light turned %s.\n", home->light ? "ON" : "OFF");
+}
+
+// Toggle fan state
+void toggleFan(HomeSystem *home)
+ {
+    home->fan = !home->fan;
+    printf(" Fan turned %s.\n", home->fan ? "ON" : "OFF");
+}
+
+// Toggle alarm system
+void toggleAlarm(HomeSystem *home)
+ {
+    home->alarm = !home->alarm;
+    printf(" Alarm system %s.\n", home->alarm ? "ARMED" : "DISARMED");
+}
+
+// Simulate leaving the room (automation triggers)
+void simulateRoomExit(HomeSystem *home) 
+{
+    printf("\n You are leaving the room...\n");
+    home->roomOccupied = 0;
+    automation(home);
+    printf(" Automation: Devices adjusted for empty room.\n");
+}
+
+// Simple automation logic
+void automation(HomeSystem *home) 
+ {
+    if (!home->roomOccupied) 
+     {
+        // Turn off light and fan when room is empty
+        if (home->light || home->fan)
+       {
+            home->light = 0;
+            home->fan = 0;
+            printf("\n Automation: Lights and Fan turned OFF (Room Empty).\n");
+        }
+        // Arm alarm system
+        if (!home->alarm)
+        {
+            home->alarm = 1;
+            printf(" Automation: Security system ARMED.\n");
+        }
+    } 
+   else 
+    {
+        // Disarm alarm when room occupied
+        if (home->alarm) 
+        {
+            home->alarm = 0;
+            printf("\nAutomation: Security system DISARMED (Room Occupied).\n");
+        }
+    }
+}
+
+// Reset all systems to default state
+void resetSystem(HomeSystem *home)
+ {
+    printf("\nResetting system to default...\n");
+    home->light = 0;
+    home->fan = 0;
+    home->alarm = 0;
+    home->roomOccupied = 1;
+    printf("System reset complete. Room set to occupied.\n");
+}
